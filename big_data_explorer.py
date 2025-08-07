@@ -1,36 +1,48 @@
 import streamlit as st
-from neo4j import GraphDatabase
+import pandas as pd
 
-# --- App Title ---
-st.title("Big Data Explorer – Neo4j Edition")
-st.write("Explore your Neo4j graph data using Cypher queries.")
+st.set_page_config(page_title="Big Data Explorer", layout="wide")
 
-# --- Query Input ---
-cypher_query = st.text_area("Enter your Cypher Query", "MATCH (n) RETURN n LIMIT 10")
+# Sidebar navigation
+st.sidebar.title("Navigation")
+section = st.sidebar.radio("Go to", ["Home", "Graph Database", "Apache Spark"])
 
-# --- Neo4j Connection Credentials ---
-# For production, replace these with st.secrets["NEO4J_URI"] style
-uri = st.secrets["NEO4J_URI"]
-user = st.secrets["NEO4J_USER"]
-password = st.secrets["NEO4J_PASSWORD"]
+# Home Page
+if section == "Home":
+    st.title("🧠 Big Data Explorer")
+    st.markdown("Welcome to the Big Data Explorer UI! Select a tool from the sidebar to begin.")
 
-# --- Neo4j Driver Setup ---
-driver = GraphDatabase.driver(uri, auth=(user, password))
+# Graph DB Section (e.g., Neo4j tasks)
+elif section == "Graph Database":
+    st.title("🧩 Graph Database Explorer (Neo4j)")
 
-# --- Run Query Function ---
-def run_cypher_query(tx, query):
-    result = tx.run(query)
-    return [record.data() for record in result]
+    st.info("Enter Cypher queries below to interact with Neo4j.")
+    cypher_query = st.text_area("Cypher Query")
 
-# --- Run Query on Button Click ---
-if st.button("Run Query"):
-    if not cypher_query.strip():
-        st.warning("Please enter a Cypher query.")
-    else:
-        try:
-            with driver.session() as session:
-                results = session.read_transaction(run_cypher_query, cypher_query)
-                st.success("Query executed successfully!")
-                st.json(results)
-        except Exception as e:
-            st.error(f"Error running query: {e}")
+    if st.button("Run Query"):
+        st.warning("This is a placeholder. Add Neo4j driver code to run the query.")
+        # Example: with driver.session() as session: ...
+
+# Spark Section (simplified to Pandas for demo)
+elif section == "Apache Spark":
+    st.title("⚡ Apache Spark Simulator")
+
+    uploaded_file = st.file_uploader("Upload a CSV file", type=["csv"])
+
+    if uploaded_file:
+        df = pd.read_csv(uploaded_file)
+        st.subheader("📊 Data Preview")
+        st.dataframe(df.head())
+
+        st.subheader("📈 Quick Summary")
+        st.write(df.describe())
+
+        if st.button("Show Age < 40 (if 'age' column exists)"):
+            if 'age' in df.columns:
+                st.write(df[df['age'] < 40])
+            else:
+                st.error("No 'age' column found.")
+
+# Footer
+st.markdown("---")
+st.caption("Created for MSDS 555 - Big Data Management")
